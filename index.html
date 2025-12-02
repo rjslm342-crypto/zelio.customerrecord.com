@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Records Manager</title>
+    <style>
+        /* CSS Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --border-radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .optional {
+            color: var(--gray);
+            font-weight: normal;
+            font-size: 0.9rem;
+        }
+
+        input, textarea {
+            padding: 12px 15px;
+            border: 2px solid #e1e5ee;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            resize: vertical;
+            min-height: 50px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .invalid {
+            border-color: var(--danger);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* Button Styles */
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #e11573;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(247, 37, 133, 0.3);
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #e0871b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(248, 150, 30, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* Search Bar */
+        .search-container {
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-bar input {
+            flex: 1;
+        }
+
+        /* Customer Cards */
+        .customers-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .customer-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            transition: var(--transition);
+            animation: fadeIn 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .customer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .customer-card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+
+        .customer-details {
+            margin-bottom: 20px;
+        }
+
+        .customer-detail {
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            min-width: 100px;
+            color: var(--gray);
+        }
+
+        .customer-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .customer-actions button {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        /* Date Badge */
+        .date-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #d1d5db;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .search-bar {
+                flex-direction: column;
+            }
+            
+            .customers-container {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .customer-detail {
+                flex-direction: column;
+            }
+            
+            .detail-label {
+                min-width: auto;
+                margin-bottom: 2px;
+            }
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            color: white;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast-success {
+            background-color: var(--success);
+        }
+
+        .toast-error {
+            background-color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Customer Records Manager</h1>
+            <p>Store and manage your customer information securely</p>
+        </header>
+
+        <div class="form-container">
+            <h2>Add New Customer</h2>
+            <form id="customer-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="customer-name">Customer Name</label>
+                        <input type="text" id="customer-name" placeholder="Enter customer name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" placeholder="Enter phone number" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" placeholder="Enter address" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description <span class="optional">(Optional)</span></label>
+                        <textarea id="description" placeholder="Enter description (optional)"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="reset" class="btn-secondary">Clear Form</button>
+                    <button type="submit" class="btn-primary">Save Customer</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="search-container">
+            <div class="search-bar">
+                <input type="text" id="search" placeholder="Search by name, phone number, or date...">
+                <button id="clear-search" class="btn-secondary">Clear</button>
+            </div>
+        </div>
+
+        <div id="customers-list" class="customers-container">
+            <!-- Customer cards will be dynamically inserted here -->
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script>
+        // Customer Management System
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const customerForm = document.getElementById('customer-form');
+            const customersList = document.getElementById('customers-list');
+            const searchInput = document.getElementById('search');
+            const clearSearchBtn = document.getElementById('clear-search');
+            const toast = document.getElementById('toast');
+            
+            // State variables
+            let customers = JSON.parse(localStorage.getItem('customers')) || [];
+            let editingCustomerId = null;
+            
+            // Initialize the app
+            function init() {
+                // Set default date to today
+                document.getElementById('date').valueAsDate = new Date();
+                
+                displayCustomers(customers);
+                attachEventListeners();
+            }
+            
+            // Attach event listeners
+            function attachEventListeners() {
+                customerForm.addEventListener('submit', handleFormSubmit);
+                searchInput.addEventListener('input', handleSearch);
+                clearSearchBtn.addEventListener('click', clearSearch);
+            }
+            
+            // Handle form submission
+            function handleFormSubmit(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const name = document.getElementById('customer-name').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+                const address = document.getElementById('address').value.trim();
+                const date = document.getElementById('date').value;
+                const description = document.getElementById('description').value.trim();
+                
+                // Validate required fields are filled
+                if (!name || !phone || !address || !date) {
+                    showToast('Please fill in all required fields', 'error');
+                    highlightEmptyFields();
+                    return;
+                }
+                
+                // Format date for display
+                const formattedDate = formatDate(date);
+                
+                // Create customer object
+                const customer = {
+                    id: editingCustomerId || Date.now().toString(),
+                    name,
+                    phone,
+                    address,
+                    date: formattedDate,
+                    rawDate: date, // Store raw date for sorting
+                    description
+                };
+                
+                // Add or update customer
+                if (editingCustomerId) {
+                    updateCustomer(customer);
+                } else {
+                    addCustomer(customer);
+                }
+                
+                // Reset form
+                customerForm.reset();
+                // Reset date to today
+                document.getElementById('date').valueAsDate = new Date();
+                editingCustomerId = null;
+                document.querySelector('button[type="submit"]').textContent = 'Save Customer';
+            }
+            
+            // Format date for display
+            function formatDate(dateString) {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString).toLocaleDateString(undefined, options);
+            }
+            
+            // Add new customer
+            function addCustomer(customer) {
+                customers.push(customer);
+                // Sort by date (newest first)
+                customers.sort((a, b) => new Date(b.rawDate) - new Date(a.rawDate));
+                saveToLocalStorage();
+                displayCustomers(customers);
+                showToast('Customer added successfully', 'success');
+            }
+            
+            // Update existing customer
+            function updateCustomer(updatedCustomer) {
+                customers = customers.map(customer => 
+                    customer.id === updatedCustomer.id ? updatedCustomer : customer
+                );
+                // Sort by date (newest first)
+                customers.sort((a, b) => new Date(b.rawDate) - new Date(a.rawDate));
+                saveToLocalStorage();
+                displayCustomers(customers);
+                showToast('Customer updated successfully', 'success');
+            }
+            
+            // Delete customer with double confirmation
+            function deleteCustomer(id) {
+                // First confirmation
+                if (!confirm('Are you sure you want to delete this customer?')) {
+                    return;
+                }
+                
+                // Second confirmation
+                if (!confirm('This action is permanent. Confirm delete?')) {
+                    return;
+                }
+                
+                customers = customers.filter(customer => customer.id !== id);
+                saveToLocalStorage();
+                displayCustomers(customers);
+                showToast('Customer deleted successfully', 'success');
+            }
+            
+            // Edit customer
+            function editCustomer(id) {
+                const customer = customers.find(c => c.id === id);
+                if (customer) {
+                    document.getElementById('customer-name').value = customer.name;
+                    document.getElementById('phone').value = customer.phone;
+                    document.getElementById('address').value = customer.address;
+                    document.getElementById('date').value = customer.rawDate;
+                    document.getElementById('description').value = customer.description || '';
+                    
+                    editingCustomerId = id;
+                    document.querySelector('button[type="submit"]').textContent = 'Update Customer';
+                    
+                    // Scroll to form
+                    document.querySelector('.form-container').scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+            
+            // Display customers in the UI
+            function displayCustomers(customersToDisplay) {
+                if (customersToDisplay.length === 0) {
+                    customersList.innerHTML = `
+                        <div class="empty-state">
+                            <i>📝</i>
+                            <h3>No customers found</h3>
+                            <p>Add your first customer using the form above</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                customersList.innerHTML = customersToDisplay.map(customer => `
+                    <div class="customer-card" data-id="${customer.id}">
+                        <div class="date-badge">${customer.date}</div>
+                        <h3>${customer.name}</h3>
+                        <div class="customer-details">
+                            <div class="customer-detail">
+                                <span class="detail-label">Phone:</span>
+                                <span>${customer.phone}</span>
+                            </div>
+                            <div class="customer-detail">
+                                <span class="detail-label">Address:</span>
+                                <span>${customer.address}</span>
+                            </div>
+                            ${customer.description ? `
+                            <div class="customer-detail">
+                                <span class="detail-label">Description:</span>
+                                <span>${customer.description}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                        <div class="customer-actions">
+                            <button class="btn-warning" onclick="editCustomer('${customer.id}')">Edit</button>
+                            <button class="btn-danger" onclick="deleteCustomer('${customer.id}')">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // Search customers by name, phone, or date
+            function handleSearch() {
+                const query = searchInput.value.toLowerCase();
+                if (!query) {
+                    displayCustomers(customers);
+                    return;
+                }
+                
+                const filteredCustomers = customers.filter(customer => 
+                    customer.name.toLowerCase().includes(query) || 
+                    customer.phone.includes(query) ||
+                    customer.date.toLowerCase().includes(query)
+                );
+                
+                displayCustomers(filteredCustomers);
+            }
+            
+            // Clear search
+            function clearSearch() {
+                searchInput.value = '';
+                displayCustomers(customers);
+            }
+            
+            // Highlight empty form fields
+            function highlightEmptyFields() {
+                const requiredInputs = [
+                    document.getElementById('customer-name'),
+                    document.getElementById('phone'),
+                    document.getElementById('address'),
+                    document.getElementById('date')
+                ];
+                
+                requiredInputs.forEach(input => {
+                    if (!input.value.trim() && input.type !== 'date') {
+                        input.classList.add('invalid');
+                    } else if (input.type === 'date' && !input.value) {
+                        input.classList.add('invalid');
+                    } else {
+                        input.classList.remove('invalid');
+                    }
+                });
+            }
+            
+            // Save customers to localStorage
+            function saveToLocalStorage() {
+                localStorage.setItem('customers', JSON.stringify(customers));
+            }
+            
+            // Show toast notification
+            function showToast(message, type) {
+                toast.textContent = message;
+                toast.className = `toast toast-${type} show`;
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Make functions globally available for onclick handlers
+            window.deleteCustomer = deleteCustomer;
+            window.editCustomer = editCustomer;
+            
+            // Initialize the app
+            init();
+        });
+    </script>
+</body>
+</html>
